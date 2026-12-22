@@ -33,9 +33,9 @@ OpenStreetMap background. The map is a single web page hosted free on GitHub Pag
 are reduced copies with their hidden phone data removed.
 
 **Limitations.** The map shows where art was *photographed*, not everywhere it exists, so it partly
-reflects where the photographer went. Phone GPS was typically accurate to about 5-25 m. The smaller
-clusters contain only 3 or 4 photos and change with the distance chosen, so they are less certain
-than the central Exeter one.
+reflects where the photographer went. Phone GPS was typically accurate to about 5-25 m. Three of the
+five clusters contain only 3 or 4 photos and change with the distance chosen, so they are less
+certain than the others.
 
 ## Rebuild
 
