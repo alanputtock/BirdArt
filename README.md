@@ -1,8 +1,10 @@
 # Bird Art
 
-Mapping street-art birds in Devon from geotagged phone photos, using R and OpenStreetMap.
+Tracking down and celebrating the amazing street art of
+[Steve McCracken](https://www.stevemccrackenart.com/artist-bio), mapped from geotagged phone
+photos using R and OpenStreetMap.
 
-**Open the map:** `docs/index.html` (one file, works in any browser; the background map needs internet).
+**[Open the map](https://alanputtock.github.io/BirdArt/)**, or open `docs/index.html` on your computer.
 
 ## Rebuild
 

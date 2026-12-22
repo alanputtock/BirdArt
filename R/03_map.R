@@ -41,10 +41,13 @@ ticks <- c(1, 5, 10, 20, 40, 80); ticks <- ticks[ticks <= top]
 city <- unname(st_bbox(filter(clusters, cluster == 1)))
 all  <- unname(st_bbox(photos))
 
+link <- function(text, url) tags$a(text, href = url, target = "_blank", rel = "noopener")
 title <- tags$div(style = "max-width:250px",
   tags$div("Bird Art", style = "font-size:20px;font-weight:700;line-height:1.2"),
-  tags$div(sprintf("%d geotagged photos of street-art birds in Devon, %s to %s. Select a photo to enlarge it.",
-                   nrow(photos), format(min(photos$taken), "%B %Y"), format(max(photos$taken), "%B %Y"))))
+  tags$div("Tracking down and celebrating the amazing street art of ",
+           link("Steve McCracken", "https://www.stevemccrackenart.com/artist-bio")),
+  tags$div(style = "margin-top:6px", "Code for map available on ",
+           link("GitHub", "https://github.com/alanputtock/BirdArt")))
 
 map <- leaflet(options = leafletOptions(maxZoom = 19), width = "100%", height = "100vh") |>
   # OpenStreetMap-based tiles that need no API key. "muted" is styled below.
