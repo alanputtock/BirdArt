@@ -14,9 +14,9 @@ encode <- function(img, q) paste0("data:image/jpeg;base64,",
   base64encode(image_write(image_strip(img), format = "jpeg", quality = q)))
 imgs <- parallel::mclapply(here(photos$path), mc.cores = CORES, FUN = \(p) {
   i <- image_orient(image_read(p))
-  d <- image_info(i); k <- min(240 / d$width, 300 / d$height)   # size when enlarged
-  c(encode(image_resize(i, "440x440>"), 75),
-    encode(image_crop(image_resize(i, "88x88^"), "88x88", gravity = "center"), 75),
+  d <- image_info(i); k <- min(300 / d$width, 380 / d$height)   # size when enlarged
+  c(encode(image_resize(i, "640x640>"), 75),
+    encode(image_crop(image_resize(i, "120x120^"), "120x120", gravity = "center"), 75),
     sprintf('width="%.0f" height="%.0f"', d$width * k, d$height * k))
 })
 photos$big   <- vapply(imgs, `[`, "", 1)
@@ -61,12 +61,16 @@ map <- leaflet(options = leafletOptions(maxZoom = 19), width = "100%", height = 
               popup = ~sprintf("<b>Cluster %d</b><br>%d photos of %d artworks<br>%s",
                                cluster, photos, artworks, subjects)) |>
   addMarkers(data = photos, group = "Photos", popup = ~popup, label = ~paste0(subject, ", ", date),
-             icon = ~makeIcon(iconUrl = thumb, iconWidth = 44, iconHeight = 44,
-                              iconAnchorX = 22, iconAnchorY = 22, className = "photo"),
+             icon = ~makeIcon(iconUrl = thumb, iconWidth = 60, iconHeight = 60,
+                              iconAnchorX = 30, iconAnchorY = 30, className = "photo"),
              options = markerOptions(alt = "Street art photo"),
-             popupOptions = popupOptions(minWidth = 180, maxWidth = 260,
-                                         autoPanPaddingTopLeft = c(10, 10), autoPanPaddingBottomRight = c(60, 10)),
-             clusterOptions = markerClusterOptions(maxClusterRadius = 45, showCoverageOnHover = FALSE)) |>
+             popupOptions = popupOptions(minWidth = 180, maxWidth = 320,
+                                         autoPanPaddingTopLeft = c(10, 60), autoPanPaddingBottomRight = c(10, 10)),
+             clusterOptions = markerClusterOptions(
+               maxClusterRadius = 60, showCoverageOnHover = FALSE,
+               iconCreateFunction = JS("function(c){var n=c.getChildCount();
+                 return L.divIcon({html:'<div><span>'+n+'</span></div>',iconSize:[52,52],
+                   className:'marker-cluster marker-cluster-'+(n<10?'small':'medium')})}"))) |>
   addControl(title, position = "topleft") |>
   addEasyButton(easyButton("<span>All photos</span>", title = "Show every photo", onClick = JS(sprintf(
     "function(b,m){m.fitBounds([[%f,%f],[%f,%f]],{padding:[40,40]})}", all[2], all[1], all[4], all[3])))) |>
@@ -79,14 +83,26 @@ map <- leaflet(options = leafletOptions(maxZoom = 19), width = "100%", height = 
                    options = layersControlOptions(collapsed = TRUE)) |>
   addScaleBar("bottomleft", options = scaleBarOptions(imperial = FALSE)) |>
   fitBounds(all[1], all[2], all[3], all[4], options = list(padding = c(40, 40))) |>
-  # Refit once the page has its final size, so the opening view is always right
-  onRender(sprintf("function(){var m=this;setTimeout(function(){m.invalidateSize();
+  # Hide the caption and buttons while a photo is open, so they don't cover it.
+  # Refit once the page has its final size, so the opening view is always right.
+  onRender(sprintf("function(){var m=this,c=m.getContainer().classList;
+    m.on('popupopen',function(){c.add('viewing')});
+    m.on('popupclose',function(){c.remove('viewing')});
+    setTimeout(function(){m.invalidateSize();
     m.fitBounds([[%f,%f],[%f,%f]],{padding:[40,40]})},200)}", all[2], all[1], all[4], all[3])) |>
-  prependContent(tags$style(HTML(
+  # The viewport tag makes phones show the page at full size
+  prependContent(tags$head(tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")),
+                 tags$style(HTML(
     "body{margin:0!important;padding:0!important}
      .leaflet-container{font:13px/1.4 system-ui,sans-serif}
      .muted{filter:grayscale(1) brightness(1.2) contrast(.75)}
      .photo{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);box-sizing:border-box}
+     .marker-cluster{border-radius:26px!important}
+     .marker-cluster div{width:42px!important;height:42px!important;border-radius:21px!important;
+       font-size:15px!important}
+     .marker-cluster span{line-height:42px!important}
+     .leaflet-top.leaflet-left{transition:opacity .15s}
+     .viewing .leaflet-top.leaflet-left{opacity:0;visibility:hidden}
      .easy-button-button{width:auto!important;padding:0 8px!important}")))
 map$sizingPolicy <- sizingPolicy(padding = 0, browser.fill = TRUE)
 
