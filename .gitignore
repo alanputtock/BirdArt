@@ -1,0 +1,8 @@
+# Originals hold exact GPS and phone details, and are large
+Images/
+output/density.tif
+.DS_Store
+.Rproj.user
+.Rhistory
+.RData
+docs/index_files/
